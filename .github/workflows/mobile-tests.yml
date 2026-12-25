@@ -59,7 +59,9 @@ jobs:
             reports
             logs
 
+  # Runs only when started by hand from the Actions tab
   ios:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 50
     steps:

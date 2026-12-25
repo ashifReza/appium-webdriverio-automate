@@ -2,7 +2,7 @@
 
 [![Mobile tests](https://github.com/ashifReza/appium-webdriverio-automate/actions/workflows/mobile-tests.yml/badge.svg)](https://github.com/ashifReza/appium-webdriverio-automate/actions/workflows/mobile-tests.yml)
 
-One set of TypeScript tests that runs on both Android and iOS, against WebdriverIO's public [native demo app](https://github.com/webdriverio/native-demo-app). GitHub Actions runs it on an Android emulator and an iPhone simulator on every push.
+One set of TypeScript tests for both Android and iOS, against WebdriverIO's public [native demo app](https://github.com/webdriverio/native-demo-app). GitHub Actions runs it on an Android emulator for every change. The iPhone run is started by hand from the Actions tab, and is still being made reliable on GitHub's simulators.
 
 ## What it checks
 
