@@ -18,13 +18,13 @@ class SwipeScreen extends Screen {
     }
 
     async swipeCards(direction: 'left' | 'right') {
-        // A quick flick: the carousel springs back if the finger has no speed left when it lifts
-        await driver.swipe({
-            direction,
-            scrollableElement: await this.byTestId('Carousel'),
-            percent: 0.8,
-            duration: 300,
-        });
+        const carousel = await this.byTestId('Carousel').getElement();
+        if (driver.isAndroid) {
+            // The carousel often ignores driver.swipe() on Android, but follows Android's own swipe
+            await driver.execute('mobile: swipeGesture', { elementId: carousel.elementId, direction, percent: 0.8 });
+        } else {
+            await driver.swipe({ direction, scrollableElement: carousel, percent: 0.8 });
+        }
     }
 
     /** Waits until the card, counted from 0, has settled at the start of the carousel. */

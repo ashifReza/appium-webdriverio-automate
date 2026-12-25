@@ -44,7 +44,10 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: npm run test:android
+          # The first command stops system pop-ups such as "Pixel Launcher isn't responding" from covering the app
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            npm run test:android
       - run: npm run report
         if: always()
       - uses: actions/upload-artifact@v7
