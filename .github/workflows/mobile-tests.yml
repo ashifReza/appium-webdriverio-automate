@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+      - run: npm install
       - run: npm run typecheck
 
   android:
@@ -30,8 +29,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+      - run: npm install
       - run: npm run app:android
       - name: Allow hardware acceleration for the emulator
         run: |
@@ -65,8 +63,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+      - run: npm install
       - run: npm run app:ios
       - name: Start the newest available iPhone simulator
         run: |

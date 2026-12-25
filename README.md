@@ -31,7 +31,7 @@ test/screens/components/   tab bar, native alert and dropdown picker
 You need Node.js 22 or newer. Android also needs the Android SDK, Java and a running emulator. iOS needs a Mac with Xcode.
 
 ```sh
-npm ci
+npm install
 
 npm run app:android   # download the demo app
 npm run test:android
