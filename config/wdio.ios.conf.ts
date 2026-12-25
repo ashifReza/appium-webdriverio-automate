@@ -12,7 +12,8 @@ export const config: WebdriverIO.Config = {
         ...(process.env.IOS_UDID && { 'appium:udid': process.env.IOS_UDID }),
         'appium:app': resolve('apps/ios.simulator.wdio.native.app.v2.2.0.zip'),
         'appium:orientation': 'PORTRAIT',
-        'appium:maxTypingFrequency': 30,
+        // Slow simulators lose key presses at higher speeds
+        'appium:maxTypingFrequency': 10,
         // Otherwise iOS covers the password boxes with a suggested password and ignores the typing.
         // Spread in because WebdriverIO's types don't list this setting yet.
         ...{ 'appium:autoFillPasswords': false },
