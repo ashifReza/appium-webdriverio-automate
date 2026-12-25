@@ -1,0 +1,98 @@
+name: Mobile tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm run typecheck
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-lock
+          path: package-lock.json
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm run app:android
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: npm run test:android
+      - run: npm run report
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-report
+          path: |
+            reports
+            logs
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm run app:ios
+      - name: Start the newest available iPhone simulator
+        run: |
+          xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          found = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              if ".iOS-" not in runtime:
+                  continue
+              version = runtime.split(".iOS-")[1].replace("-", ".")
+              for device in devices:
+                  if device["name"].startswith("iPhone") and "SE" not in device["name"]:
+                      found.append(([int(n) for n in version.split(".")], device["name"], version, device["udid"]))
+          newest = max(f[0] for f in found)
+          _, name, version, udid = [f for f in found if f[0] == newest][0]
+          print(f"IOS_DEVICE={name}\nIOS_VERSION={version}\nIOS_UDID={udid}")
+          ' | tee -a "$GITHUB_ENV"
+      - run: xcrun simctl bootstatus "$IOS_UDID" -b
+      - run: npm run test:ios
+      - run: npm run report
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-report
+          path: |
+            reports
+            logs
