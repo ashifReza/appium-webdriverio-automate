@@ -6,14 +6,9 @@ describe('Swipe', () => {
     it('moves through the cards and back', async () => {
         await SwipeScreen.waitForCard(0);
 
-        await SwipeScreen.swipeCards('left');
-        await SwipeScreen.waitForCard(1);
-
-        await SwipeScreen.swipeCards('left');
-        await SwipeScreen.waitForCard(2);
-
-        await SwipeScreen.swipeCards('right');
-        await SwipeScreen.waitForCard(1);
+        await SwipeScreen.swipeToCard(1, 'left');
+        await SwipeScreen.swipeToCard(2, 'left');
+        await SwipeScreen.swipeToCard(1, 'right');
     });
 
     it('finds the logo hidden below the cards', async () => {
