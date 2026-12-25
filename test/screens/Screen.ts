@@ -1,3 +1,4 @@
+import { relaunchApp } from '../app.js';
 import TabBar, { type Tab } from './components/TabBar.js';
 
 /** What every screen can do: open from its tab, and scroll to something on it. */
@@ -8,7 +9,9 @@ export default abstract class Screen {
         return $(this.id);
     }
 
+    /** Starts from a freshly opened app, so no test depends on another. */
     async open() {
+        await relaunchApp();
         await TabBar.open(this.tab);
         await this.container.waitForDisplayed();
     }

@@ -1,3 +1,4 @@
+import { relaunchApp } from '../app.js';
 import TabBar, { type Tab } from '../screens/components/TabBar.js';
 
 const SCREENS: [Tab, string][] = [
@@ -9,6 +10,8 @@ const SCREENS: [Tab, string][] = [
 ];
 
 describe('Navigation', () => {
+    beforeEach(relaunchApp);
+
     it('opens on the home screen', async () => {
         await expect($('~Home-screen')).toBeDisplayed();
     });

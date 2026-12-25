@@ -1,5 +1,4 @@
 import { mkdir } from 'node:fs/promises';
-import { relaunchApp } from '../test/app.js';
 
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -22,9 +21,6 @@ export const shared: Omit<WebdriverIO.Config, 'capabilities'> = {
             outputFileFormat: ({ cid }: { cid: string }) => `results-${cid}.xml`,
         }],
     ],
-
-    // Every test starts from a freshly opened app, so none depends on another
-    beforeTest: relaunchApp,
 
     afterTest: async (test, _context, { passed }) => {
         if (!passed) {
