@@ -15,7 +15,11 @@ class FormsScreen extends Screen {
     }
 
     async type(text: string) {
-        await $('~text-input').setValue(text);
+        const input = $('~text-input');
+        // Key presses are lost while the keyboard is still sliding in
+        await input.click();
+        await driver.waitUntil(() => driver.isKeyboardShown(), { timeoutMsg: 'The keyboard did not open' });
+        await input.setValue(text);
     }
 
     async tapSwitch() {
