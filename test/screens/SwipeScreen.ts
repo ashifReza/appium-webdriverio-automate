@@ -18,14 +18,20 @@ class SwipeScreen extends Screen {
     }
 
     async swipeCards(direction: 'left' | 'right') {
-        await driver.swipe({ direction, scrollableElement: await this.byTestId('Carousel'), percent: 0.8 });
+        // A quick flick: the carousel springs back if the finger has no speed left when it lifts
+        await driver.swipe({
+            direction,
+            scrollableElement: await this.byTestId('Carousel'),
+            percent: 0.8,
+            duration: 300,
+        });
     }
 
     /** Waits until the card, counted from 0, has settled at the start of the carousel. */
     async waitForCard(index: number) {
         const card = this.byTestId(`__CAROUSEL_ITEM_${index}__`);
         const carousel = this.byTestId('Carousel');
-        // A swipe is ignored while the carousel is still moving, so the card must stay put for a second
+        // The card must stay put for a second, so the next swipe starts from a still carousel
         let checksInPlace = 0;
         await driver.waitUntil(async () => {
             const inPlace = await card.isExisting()
