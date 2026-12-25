@@ -24,11 +24,15 @@ class SwipeScreen extends Screen {
     /** Waits until the card, counted from 0, has settled at the start of the carousel. */
     async waitForCard(index: number) {
         const card = this.byTestId(`__CAROUSEL_ITEM_${index}__`);
+        const carousel = this.byTestId('Carousel');
+        // A swipe is ignored while the carousel is still moving, so the card must stay put for a second
+        let checksInPlace = 0;
         await driver.waitUntil(async () => {
-            if (!(await card.isExisting())) return false;
-            const [cardX, carouselX] = [await card.getLocation('x'), await this.byTestId('Carousel').getLocation('x')];
-            return Math.abs(cardX - carouselX) < 5;
-        }, { timeoutMsg: `Card ${index} did not become the current card` });
+            const inPlace = await card.isExisting()
+                && Math.abs(await card.getLocation('x') - await carousel.getLocation('x')) < 5;
+            checksInPlace = inPlace ? checksInPlace + 1 : 0;
+            return checksInPlace >= 3;
+        }, { interval: 500, timeoutMsg: `Card ${index} did not become the current card` });
     }
 
     private byTestId(id: string) {
