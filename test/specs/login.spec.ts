@@ -44,6 +44,8 @@ describe('Sign up', () => {
         await LoginScreen.signUp(EMAIL, PASSWORD, 'Different1!');
 
         await expect(byText('Please enter the same password')).toBeDisplayed();
+        // Proves the mismatch was refused, not a password that never got typed
+        await expect(byText('Please enter at least 8 characters')).not.toBeDisplayed();
         await NativeAlert.expectNone();
     });
 });

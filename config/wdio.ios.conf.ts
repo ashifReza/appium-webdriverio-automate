@@ -13,6 +13,10 @@ export const config: WebdriverIO.Config = {
         'appium:app': resolve('apps/ios.simulator.wdio.native.app.v2.2.0.zip'),
         'appium:orientation': 'PORTRAIT',
         'appium:maxTypingFrequency': 30,
+        // Otherwise iOS covers the password boxes with a suggested password and ignores the typing
+        'appium:autoFillPasswords': false,
+        // Nobody watches the simulator on CI, and opening its window there means a slow restart
+        'appium:isHeadless': Boolean(process.env.CI),
         'appium:wdaLaunchTimeout': 480_000,
         'appium:simulatorStartupTimeout': 300_000,
         'appium:newCommandTimeout': 240,
